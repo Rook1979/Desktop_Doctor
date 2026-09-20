@@ -52,11 +52,11 @@ public final class ReportsController {
         }
     }
 
-    private java.time.FileTime lastModifiedSafe(Path path) {
+    private java.nio.file.attribute.FileTime lastModifiedSafe(Path path) {
         try {
             return Files.getLastModifiedTime(path);
         } catch (IOException e) {
-            return java.time.FileTime.fromMillis(0);
+            return java.nio.file.attribute.FileTime.fromMillis(0);
         }
     }
 
