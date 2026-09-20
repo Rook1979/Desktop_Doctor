@@ -1,6 +1,7 @@
 package com.desktopdoctor.diagnostics;
 
 import com.desktopdoctor.diagnostics.checks.*;
+import com.desktopdoctor.util.Messages;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,16 +38,17 @@ public final class DiagnosticEngine {
     public List<Issue> runAll(Consumer<String> progressCallback) {
         List<Issue> allIssues = new ArrayList<>();
         for (DiagnosticCheck check : checks) {
-            String name = check.getClass().getSimpleName();
+            String name = check.getDisplayName();
             if (progressCallback != null) {
-                progressCallback.accept("Running " + name + "...");
+                progressCallback.accept(Messages.get("scan.progress", name));
             }
             try {
                 allIssues.addAll(check.run());
             } catch (Exception e) {
                 allIssues.add(Issue.advisory(check.getCategory(),
-                        name + " could not complete",
-                        "This check failed to run: " + e.getMessage(),
+                        Messages.get("scan.checkFailed.title", name),
+                        Messages.get("scan.checkFailed.description", String.valueOf(e.getMessage())),
+                        Messages.get("scan.checkFailed.explanation"),
                         Severity.INFO));
             }
         }

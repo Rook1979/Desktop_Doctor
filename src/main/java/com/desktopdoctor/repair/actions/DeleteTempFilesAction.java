@@ -3,6 +3,7 @@ package com.desktopdoctor.repair.actions;
 import com.desktopdoctor.repair.RepairAction;
 import com.desktopdoctor.repair.RepairResult;
 import com.desktopdoctor.repair.RiskLevel;
+import com.desktopdoctor.util.Messages;
 
 import java.io.IOException;
 import java.nio.file.FileVisitResult;
@@ -31,14 +32,13 @@ public final class DeleteTempFilesAction implements RepairAction {
 
     @Override
     public String getTitle() {
-        return "Clear temporary files";
+        return Messages.get("repair.deleteTemp.title");
     }
 
     @Override
     public String getDescription() {
-        return "Deletes files (not folders) inside:\n" +
-                targetDirs.stream().map(Path::toString).reduce((a, b) -> a + "\n" + b).orElse("") +
-                "\nFiles currently open/in use are left alone. This does not touch anything outside these two folders.";
+        String dirs = targetDirs.stream().map(Path::toString).reduce((a, b) -> a + "\n" + b).orElse("");
+        return Messages.get("repair.deleteTemp.description", dirs);
     }
 
     @Override
@@ -82,9 +82,7 @@ public final class DeleteTempFilesAction implements RepairAction {
             }
         }
 
-        double freedMb = bytesFreed.get() / (1024.0 * 1024.0);
-        return RepairResult.ok(String.format(
-                "Freed %.1f MB (%d files deleted, %d skipped because they were in use or protected).",
-                freedMb, filesDeleted.get(), filesSkipped.get()));
+        String freedMb = Messages.number("%.1f", bytesFreed.get() / (1024.0 * 1024.0));
+        return RepairResult.ok(Messages.get("repair.deleteTemp.result", freedMb, filesDeleted.get(), filesSkipped.get()));
     }
 }

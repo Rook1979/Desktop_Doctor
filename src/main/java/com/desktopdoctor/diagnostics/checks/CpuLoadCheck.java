@@ -3,6 +3,7 @@ package com.desktopdoctor.diagnostics.checks;
 import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
+import com.desktopdoctor.util.Messages;
 
 import java.lang.management.ManagementFactory;
 import java.util.List;
@@ -11,7 +12,12 @@ public final class CpuLoadCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "CPU";
+        return Messages.get("category.cpu");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.cpu.name");
     }
 
     @Override
@@ -30,10 +36,11 @@ public final class CpuLoadCheck implements DiagnosticCheck {
             return List.of();
         }
 
-        return List.of(Issue.advisory("CPU",
-                "Sustained high CPU load",
-                String.format("System-wide CPU load was %.0f%% at scan time. No automatic repair is applied; " +
-                        "check Task Manager for the process responsible.", load * 100),
+        String loadPct = Messages.number("%.0f", load * 100);
+        return List.of(Issue.advisory(getCategory(),
+                Messages.get("issue.cpu.title"),
+                Messages.get("issue.cpu.description", loadPct),
+                Messages.get("issue.cpu.explanation"),
                 Severity.MEDIUM));
     }
 }

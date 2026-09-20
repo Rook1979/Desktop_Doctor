@@ -2,6 +2,7 @@ package com.desktopdoctor.ui;
 
 import com.desktopdoctor.util.AdminCheck;
 import com.desktopdoctor.util.AppSettings;
+import com.desktopdoctor.util.Messages;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
@@ -15,7 +16,7 @@ public final class SettingsController {
     @FXML
     private void initialize() {
         autoApplyCheckBox.setSelected(AppSettings.getInstance().isAutoApplyLowRisk());
-        elevationLabel.setText("Checking administrator privileges...");
+        elevationLabel.setText(Messages.get("settings.elevationChecking"));
 
         Task<Boolean> task = new Task<>() {
             @Override
@@ -24,9 +25,8 @@ public final class SettingsController {
             }
         };
         task.setOnSucceeded(e -> elevationLabel.setText(task.getValue()
-                ? "Desktop Doctor is running as Administrator. All repair actions are available."
-                : "Desktop Doctor is NOT running as Administrator. Repairs that need elevated rights " +
-                        "(services, Windows Defender) will fail until you restart it elevated."));
+                ? Messages.get("settings.elevated")
+                : Messages.get("settings.notElevated")));
         Thread thread = new Thread(task, "settings-admin-check");
         thread.setDaemon(true);
         thread.start();

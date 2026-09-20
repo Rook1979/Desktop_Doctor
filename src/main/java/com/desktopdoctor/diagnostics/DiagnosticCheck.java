@@ -12,5 +12,8 @@ public interface DiagnosticCheck {
 
     String getCategory();
 
+    /** Human-readable, localized name shown in scan progress and failure messages. */
+    String getDisplayName();
+
     List<Issue> run() throws Exception;
 }

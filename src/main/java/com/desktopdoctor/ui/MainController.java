@@ -1,6 +1,7 @@
 package com.desktopdoctor.ui;
 
 import com.desktopdoctor.util.AdminCheck;
+import com.desktopdoctor.util.Messages;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -40,7 +41,8 @@ public final class MainController {
 
     private void loadView(String fxmlPath) {
         try {
-            Node node = new FXMLLoader(getClass().getResource(fxmlPath)).load();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath), Messages.getBundle());
+            Node node = loader.load();
             contentArea.getChildren().setAll(node);
         } catch (IOException e) {
             throw new IllegalStateException("Could not load view: " + fxmlPath, e);
@@ -56,7 +58,7 @@ public final class MainController {
         };
         task.setOnSucceeded(e -> {
             boolean elevated = task.getValue();
-            adminStatusLabel.setText(elevated ? "Running as Administrator" : "Not elevated - some repairs unavailable");
+            adminStatusLabel.setText(elevated ? Messages.get("admin.elevated") : Messages.get("admin.notElevated"));
             adminStatusLabel.setStyle(elevated ? "-fx-text-fill: #2e7d32;" : "-fx-text-fill: #c15400;");
         });
         Thread thread = new Thread(task, "admin-check");

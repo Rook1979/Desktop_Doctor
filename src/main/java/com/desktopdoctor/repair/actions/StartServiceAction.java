@@ -4,6 +4,7 @@ import com.desktopdoctor.repair.RepairAction;
 import com.desktopdoctor.repair.RepairResult;
 import com.desktopdoctor.repair.RiskLevel;
 import com.desktopdoctor.util.AdminCheck;
+import com.desktopdoctor.util.Messages;
 import com.desktopdoctor.util.ProcessResult;
 import com.desktopdoctor.util.ProcessRunner;
 
@@ -19,13 +20,12 @@ public final class StartServiceAction implements RepairAction {
 
     @Override
     public String getTitle() {
-        return "Start service: " + serviceName;
+        return Messages.get("repair.startService.title", serviceName);
     }
 
     @Override
     public String getDescription() {
-        return "Runs Start-Service on '" + serviceName + "', which is configured to start automatically " +
-                "but is currently stopped. Requires administrator privileges.";
+        return Messages.get("repair.startService.description", serviceName);
     }
 
     @Override
@@ -36,16 +36,15 @@ public final class StartServiceAction implements RepairAction {
     @Override
     public RepairResult execute() {
         if (!AdminCheck.isElevated()) {
-            return RepairResult.failed("Desktop Doctor is not running as Administrator. " +
-                    "Restart it elevated to start Windows services.");
+            return RepairResult.failed(Messages.get("repair.notElevated.service"));
         }
         String escaped = ProcessRunner.escapeForSingleQuotedPs(serviceName);
         ProcessResult result = ProcessRunner.runPowerShell(
                 "Start-Service -Name '" + escaped + "'", Duration.ofSeconds(20));
         if (result.succeeded()) {
-            return RepairResult.ok("Service '" + serviceName + "' started.");
+            return RepairResult.ok(Messages.get("repair.startService.success", serviceName));
         }
-        return RepairResult.failed("Could not start '" + serviceName + "': " +
-                (result.stderr().isBlank() ? "unknown error" : result.stderr().trim()));
+        String error = result.stderr().isBlank() ? Messages.get("repair.unknownError") : result.stderr().trim();
+        return RepairResult.failed(Messages.get("repair.startService.failure", serviceName, error));
     }
 }

@@ -4,6 +4,7 @@ import com.desktopdoctor.repair.RepairAction;
 import com.desktopdoctor.repair.RepairResult;
 import com.desktopdoctor.repair.RiskLevel;
 import com.desktopdoctor.util.AdminCheck;
+import com.desktopdoctor.util.Messages;
 import com.desktopdoctor.util.ProcessResult;
 import com.desktopdoctor.util.ProcessRunner;
 
@@ -13,13 +14,12 @@ public final class UpdateDefenderSignaturesAction implements RepairAction {
 
     @Override
     public String getTitle() {
-        return "Update Windows Defender virus definitions";
+        return Messages.get("repair.updateDefender.title");
     }
 
     @Override
     public String getDescription() {
-        return "Runs Update-MpSignature to download the latest antivirus definitions. " +
-                "Requires administrator privileges and internet access.";
+        return Messages.get("repair.updateDefender.description");
     }
 
     @Override
@@ -30,14 +30,13 @@ public final class UpdateDefenderSignaturesAction implements RepairAction {
     @Override
     public RepairResult execute() {
         if (!AdminCheck.isElevated()) {
-            return RepairResult.failed("Desktop Doctor is not running as Administrator. " +
-                    "Restart it elevated to update Defender signatures.");
+            return RepairResult.failed(Messages.get("repair.notElevated.defenderUpdate"));
         }
         ProcessResult result = ProcessRunner.runPowerShell("Update-MpSignature", Duration.ofSeconds(60));
         if (result.succeeded()) {
-            return RepairResult.ok("Virus definitions updated.");
+            return RepairResult.ok(Messages.get("repair.updateDefender.success"));
         }
-        return RepairResult.failed("Could not update definitions: " +
-                (result.stderr().isBlank() ? "unknown error" : result.stderr().trim()));
+        String error = result.stderr().isBlank() ? Messages.get("repair.unknownError") : result.stderr().trim();
+        return RepairResult.failed(Messages.get("repair.updateDefender.failure", error));
     }
 }

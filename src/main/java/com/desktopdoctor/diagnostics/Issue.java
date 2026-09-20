@@ -12,24 +12,33 @@ public final class Issue {
     private final String category;
     private final String title;
     private final String description;
+    private final String explanation;
     private final Severity severity;
     private final Instant detectedAt;
     private final RepairAction repairAction;
 
-    private String status = "Open";
+    private IssueStatus status = IssueStatus.OPEN;
 
-    public Issue(String category, String title, String description, Severity severity, RepairAction repairAction) {
+    /**
+     * @param description what Desktop Doctor found (the facts: numbers, names, states)
+     * @param explanation what that thing on the computer actually is, and why the finding
+     *                    is (or isn't) worth acting on -- written for someone without a
+     *                    technical background
+     */
+    public Issue(String category, String title, String description, String explanation,
+                 Severity severity, RepairAction repairAction) {
         this.id = UUID.randomUUID().toString();
         this.category = category;
         this.title = title;
         this.description = description;
+        this.explanation = explanation;
         this.severity = severity;
         this.detectedAt = Instant.now();
         this.repairAction = repairAction;
     }
 
-    public static Issue advisory(String category, String title, String description, Severity severity) {
-        return new Issue(category, title, description, severity, null);
+    public static Issue advisory(String category, String title, String description, String explanation, Severity severity) {
+        return new Issue(category, title, description, explanation, severity, null);
     }
 
     public String getId() {
@@ -48,6 +57,10 @@ public final class Issue {
         return description;
     }
 
+    public String getExplanation() {
+        return explanation;
+    }
+
     public Severity getSeverity() {
         return severity;
     }
@@ -60,11 +73,11 @@ public final class Issue {
         return Optional.ofNullable(repairAction);
     }
 
-    public String getStatus() {
+    public IssueStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(IssueStatus status) {
         this.status = status;
     }
 }

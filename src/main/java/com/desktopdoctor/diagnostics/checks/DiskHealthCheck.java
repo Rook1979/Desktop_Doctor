@@ -3,6 +3,7 @@ package com.desktopdoctor.diagnostics.checks;
 import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
+import com.desktopdoctor.util.Messages;
 import com.desktopdoctor.util.ProcessResult;
 import com.desktopdoctor.util.ProcessRunner;
 
@@ -19,7 +20,12 @@ public final class DiskHealthCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Disk";
+        return Messages.get("category.disk");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.diskHealth.name");
     }
 
     @Override
@@ -42,10 +48,10 @@ public final class DiskHealthCheck implements DiagnosticCheck {
             if (name.isBlank() || health.isBlank() || health.equalsIgnoreCase("Healthy")) {
                 continue;
             }
-            issues.add(Issue.advisory("Disk",
-                    "Disk health warning: " + name,
-                    "Physical disk '" + name + "' reports health status '" + health + "'. " +
-                            "Back up important data and consider replacing this drive. No automatic repair is possible for failing hardware.",
+            issues.add(Issue.advisory(getCategory(),
+                    Messages.get("issue.diskHealth.title", name),
+                    Messages.get("issue.diskHealth.description", name, health),
+                    Messages.get("issue.diskHealth.explanation"),
                     Severity.CRITICAL));
         }
         return issues;

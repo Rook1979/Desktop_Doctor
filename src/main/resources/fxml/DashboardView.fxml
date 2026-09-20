@@ -19,26 +19,26 @@
     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
     <HBox spacing="12" alignment="CENTER_LEFT">
-        <Button fx:id="scanButton" text="Run Full Scan" onAction="#onScan" styleClass="primary-button"/>
-        <Button fx:id="reportButton" text="Generate Report" onAction="#onGenerateReport" disable="true"/>
+        <Button fx:id="scanButton" text="%dashboard.scanButton" onAction="#onScan" styleClass="primary-button"/>
+        <Button fx:id="reportButton" text="%dashboard.reportButton" onAction="#onGenerateReport" disable="true"/>
         <ProgressIndicator fx:id="scanProgress" visible="false" maxWidth="22" maxHeight="22"/>
-        <Label fx:id="statusLabel" text="Ready."/>
+        <Label fx:id="statusLabel" text="%dashboard.ready"/>
     </HBox>
 
     <SplitPane orientation="VERTICAL" VBox.vgrow="ALWAYS" dividerPositions="0.65">
         <TableView fx:id="issuesTable">
             <columns>
-                <TableColumn fx:id="severityColumn" text="Severity" prefWidth="90"/>
-                <TableColumn fx:id="categoryColumn" text="Category" prefWidth="100"/>
-                <TableColumn fx:id="titleColumn" text="Issue" prefWidth="320"/>
-                <TableColumn fx:id="statusColumn" text="Status" prefWidth="120"/>
-                <TableColumn fx:id="actionColumn" text="Action" prefWidth="140"/>
+                <TableColumn fx:id="severityColumn" text="%dashboard.col.severity" prefWidth="90"/>
+                <TableColumn fx:id="categoryColumn" text="%dashboard.col.category" prefWidth="100"/>
+                <TableColumn fx:id="titleColumn" text="%dashboard.col.issue" prefWidth="320"/>
+                <TableColumn fx:id="statusColumn" text="%dashboard.col.status" prefWidth="120"/>
+                <TableColumn fx:id="actionColumn" text="%dashboard.col.action" prefWidth="140"/>
             </columns>
         </TableView>
 
         <VBox spacing="6">
             <padding><Insets top="8" right="4" bottom="4" left="4"/></padding>
-            <Label text="Details" styleClass="section-label"/>
+            <Label text="%dashboard.detailsLabel" styleClass="section-label"/>
             <TextArea fx:id="detailArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
         </VBox>
     </SplitPane>

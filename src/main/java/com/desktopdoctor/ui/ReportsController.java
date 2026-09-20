@@ -1,6 +1,7 @@
 package com.desktopdoctor.ui;
 
 import com.desktopdoctor.util.AppSettings;
+import com.desktopdoctor.util.Messages;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -71,7 +72,7 @@ public final class ReportsController {
                 Desktop.getDesktop().open(selected.toFile());
             }
         } catch (IOException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Could not open report: " + e.getMessage());
+            Alert alert = new Alert(Alert.AlertType.ERROR, Messages.get("reports.openFailed", String.valueOf(e.getMessage())));
             alert.showAndWait();
         }
     }

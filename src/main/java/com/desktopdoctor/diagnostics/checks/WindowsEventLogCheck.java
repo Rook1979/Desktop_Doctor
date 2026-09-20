@@ -5,6 +5,7 @@ import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
 import com.desktopdoctor.report.FailureLogCollector;
 import com.desktopdoctor.report.FailureLogEntry;
+import com.desktopdoctor.util.Messages;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -15,7 +16,12 @@ public final class WindowsEventLogCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Event Log";
+        return Messages.get("category.eventLog");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.eventLog.name");
     }
 
     @Override
@@ -35,10 +41,11 @@ public final class WindowsEventLogCheck implements DiagnosticCheck {
             }
             FailureLogEntry latest = e.getValue().get(0);
             Severity severity = count >= 10 ? Severity.HIGH : Severity.MEDIUM;
-            issues.add(Issue.advisory("Event Log",
-                    "Repeated errors from " + e.getKey() + " (" + count + " in last 24h)",
-                    "Latest (" + latest.level() + ", event " + latest.eventId() + "): " + truncate(latest.message(), 300) +
-                            "\nNo automatic repair is applied; investigate this source in Event Viewer.",
+            issues.add(Issue.advisory(getCategory(),
+                    Messages.get("issue.eventLog.title", e.getKey(), count),
+                    Messages.get("issue.eventLog.description", count, latest.level(), latest.eventId(),
+                            truncate(latest.message(), 300)),
+                    Messages.get("issue.eventLog.explanation"),
                     severity));
         }
         return issues;

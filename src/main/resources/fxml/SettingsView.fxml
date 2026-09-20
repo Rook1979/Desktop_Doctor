@@ -12,14 +12,14 @@
 
     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
-    <Label text="Settings" styleClass="section-label"/>
+    <Label text="%settings.title" styleClass="section-label"/>
 
     <Label fx:id="elevationLabel" wrapText="true"/>
 
-    <CheckBox fx:id="autoApplyCheckBox" text="Automatically apply LOW-risk repairs after each scan" onAction="#onAutoApplyToggled"/>
-    <Label text="Medium and high-risk repairs (services, security settings) always require your confirmation, regardless of this setting."
+    <CheckBox fx:id="autoApplyCheckBox" text="%settings.autoApplyCheckbox" onAction="#onAutoApplyToggled"/>
+    <Label text="%settings.autoApplyHint"
            wrapText="true" styleClass="hint-label"/>
 
-    <Label text="Desktop Doctor never modifies BIOS/UEFI firmware settings." styleClass="hint-label" wrapText="true"/>
+    <Label text="%settings.noBiosHint" styleClass="hint-label" wrapText="true"/>
 
 </VBox>

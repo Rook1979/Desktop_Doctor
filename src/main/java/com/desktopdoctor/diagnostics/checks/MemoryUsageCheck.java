@@ -3,6 +3,7 @@ package com.desktopdoctor.diagnostics.checks;
 import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
+import com.desktopdoctor.util.Messages;
 
 import java.lang.management.ManagementFactory;
 import java.util.List;
@@ -11,7 +12,12 @@ public final class MemoryUsageCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Memory";
+        return Messages.get("category.memory");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.memory.name");
     }
 
     @Override
@@ -33,11 +39,14 @@ public final class MemoryUsageCheck implements DiagnosticCheck {
         }
 
         Severity severity = usedPercent > 96 ? Severity.HIGH : Severity.MEDIUM;
-        return List.of(Issue.advisory("Memory",
-                "High physical memory usage",
-                String.format("%.1f%% of RAM in use (%.1f GB of %.1f GB). Consider closing unused applications; " +
-                                "no automatic repair is applied since Desktop Doctor cannot know which processes are safe to close.",
-                        usedPercent, (total - free) / 1e9, total / 1e9),
+        String usedPct = Messages.number("%.1f", usedPercent);
+        String usedGb = Messages.number("%.1f", (total - free) / 1e9);
+        String totalGb = Messages.number("%.1f", total / 1e9);
+
+        return List.of(Issue.advisory(getCategory(),
+                Messages.get("issue.memory.title"),
+                Messages.get("issue.memory.description", usedPct, usedGb, totalGb),
+                Messages.get("issue.memory.explanation"),
                 severity));
     }
 }

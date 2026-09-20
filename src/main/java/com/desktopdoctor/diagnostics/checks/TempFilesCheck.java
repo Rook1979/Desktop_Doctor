@@ -4,6 +4,7 @@ import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
 import com.desktopdoctor.repair.actions.DeleteTempFilesAction;
+import com.desktopdoctor.util.Messages;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,7 +22,12 @@ public final class TempFilesCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Disk";
+        return Messages.get("category.disk");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.tempFiles.name");
     }
 
     @Override
@@ -51,9 +57,10 @@ public final class TempFilesCheck implements DiagnosticCheck {
         if (totalMb < THRESHOLD_MB) {
             return List.of();
         }
-        return List.of(new Issue("Disk",
-                "Temporary files are taking up significant space",
-                String.format("Temp folders contain roughly %d MB of files.", totalMb),
+        return List.of(new Issue(getCategory(),
+                Messages.get("issue.tempFiles.title"),
+                Messages.get("issue.tempFiles.description", totalMb),
+                Messages.get("issue.tempFiles.explanation"),
                 Severity.MEDIUM,
                 new DeleteTempFilesAction()));
     }

@@ -17,18 +17,18 @@
         <HBox styleClass="header-bar" spacing="12" alignment="CENTER_LEFT">
             <padding><Insets top="14" right="20" bottom="14" left="20"/></padding>
             <Label text="Desktop Doctor" styleClass="app-title"/>
-            <Label text="Windows diagnostics &amp; repair" styleClass="app-subtitle"/>
+            <Label text="%app.subtitle" styleClass="app-subtitle"/>
             <HBox HBox.hgrow="ALWAYS"/>
-            <Label fx:id="adminStatusLabel" styleClass="admin-badge" text="Checking privileges..."/>
+            <Label fx:id="adminStatusLabel" styleClass="admin-badge" text="%admin.checking"/>
         </HBox>
     </top>
 
     <left>
         <VBox styleClass="sidebar" spacing="4" prefWidth="190">
             <padding><Insets top="16" right="10" bottom="16" left="10"/></padding>
-            <Button fx:id="dashboardButton" text="Dashboard" onAction="#showDashboard" styleClass="nav-button" maxWidth="Infinity"/>
-            <Button fx:id="reportsButton" text="Reports" onAction="#showReports" styleClass="nav-button" maxWidth="Infinity"/>
-            <Button fx:id="settingsButton" text="Settings" onAction="#showSettings" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="dashboardButton" text="%nav.dashboard" onAction="#showDashboard" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="reportsButton" text="%nav.reports" onAction="#showReports" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="settingsButton" text="%nav.settings" onAction="#showSettings" styleClass="nav-button" maxWidth="Infinity"/>
         </VBox>
     </left>
 

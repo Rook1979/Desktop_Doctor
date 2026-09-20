@@ -3,6 +3,7 @@ package com.desktopdoctor.diagnostics.checks;
 import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
+import com.desktopdoctor.util.Messages;
 import com.desktopdoctor.util.ProcessResult;
 import com.desktopdoctor.util.ProcessRunner;
 
@@ -13,7 +14,12 @@ public final class PendingRebootCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "System";
+        return Messages.get("category.system");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.pendingReboot.name");
     }
 
     @Override
@@ -30,10 +36,10 @@ public final class PendingRebootCheck implements DiagnosticCheck {
             return List.of();
         }
 
-        return List.of(Issue.advisory("System",
-                "System reboot pending",
-                "Windows has queued changes (e.g. an update or component install) that require a restart to finish applying. " +
-                        "No automatic repair is applied; reboot when convenient.",
+        return List.of(Issue.advisory(getCategory(),
+                Messages.get("issue.pendingReboot.title"),
+                Messages.get("issue.pendingReboot.description"),
+                Messages.get("issue.pendingReboot.explanation"),
                 Severity.LOW));
     }
 }

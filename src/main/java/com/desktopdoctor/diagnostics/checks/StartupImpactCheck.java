@@ -3,6 +3,7 @@ package com.desktopdoctor.diagnostics.checks;
 import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
+import com.desktopdoctor.util.Messages;
 import com.desktopdoctor.util.ProcessResult;
 import com.desktopdoctor.util.ProcessRunner;
 
@@ -15,7 +16,12 @@ public final class StartupImpactCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Startup";
+        return Messages.get("category.startup");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.startup.name");
     }
 
     @Override
@@ -43,11 +49,10 @@ public final class StartupImpactCheck implements DiagnosticCheck {
             return List.of();
         }
 
-        return List.of(Issue.advisory("Startup",
-                "High number of startup programs",
-                count + " programs are registered to launch at sign-in, which can slow down startup. " +
-                        "No automatic repair is applied; review them individually in Task Manager > Startup apps, " +
-                        "since Desktop Doctor cannot safely guess which ones you need.",
+        return List.of(Issue.advisory(getCategory(),
+                Messages.get("issue.startup.title"),
+                Messages.get("issue.startup.description", count),
+                Messages.get("issue.startup.explanation"),
                 Severity.LOW));
     }
 }

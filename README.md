@@ -2,6 +2,22 @@
 
 A Java/JavaFX desktop diagnostic-and-repair assistant. **This v1 targets Windows only** (see [Scope](#scope) below).
 
+## Explanations and language
+
+Clicking any issue in the Dashboard table fills the Details pane below it with two sections: **what
+Desktop Doctor found** (the technical facts -- numbers, names, states) and **what this means** --
+a plain-language explanation of what that part of the computer actually is, and why the finding is
+(or isn't) something to act on. Aimed at someone without a technical background, not just at
+developers.
+
+The entire UI, every issue description, and every repair message follow the operating system's
+configured display language automatically (via Java's `Locale.getDefault()`, which reflects Windows'
+own language setting) -- there's no in-app language picker. Currently shipped: English (default/
+fallback), German, Spanish, French. Any other configured Windows language falls back to English
+rather than showing a mix of languages or raw translation keys. Adding another language is a matter
+of adding one `src/main/resources/i18n/messages_XX.properties` file with the same keys as
+`messages.properties` -- see `com.desktopdoctor.util.Messages`.
+
 ## Safety model
 
 This is the most important part of this project, so it comes first:

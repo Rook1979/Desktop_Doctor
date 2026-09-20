@@ -4,6 +4,7 @@ import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
 import com.desktopdoctor.repair.actions.DeleteTempFilesAction;
+import com.desktopdoctor.util.Messages;
 
 import java.io.IOException;
 import java.nio.file.FileStore;
@@ -17,7 +18,12 @@ public final class DiskSpaceCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Disk";
+        return Messages.get("category.disk");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.diskSpace.name");
     }
 
     @Override
@@ -31,17 +37,22 @@ public final class DiskSpaceCheck implements DiagnosticCheck {
                 }
                 long usable = store.getUsableSpace();
                 double usedPercent = 100.0 * (total - usable) / total;
+                String freeGb = Messages.number("%.2f", usable / (double) GB);
+                String usedPct = Messages.number("%.1f", usedPercent);
+                String storeName = store.toString();
 
                 if (usable < GB) {
-                    issues.add(new Issue("Disk",
-                            "Critically low disk space on " + store,
-                            String.format("Only %.2f GB free (%.1f%% used) on %s.", usable / (double) GB, usedPercent, store),
+                    issues.add(new Issue(getCategory(),
+                            Messages.get("issue.diskSpace.critical.title", storeName),
+                            Messages.get("issue.diskSpace.critical.description", freeGb, usedPct, storeName),
+                            Messages.get("issue.diskSpace.explanation"),
                             Severity.CRITICAL,
                             new DeleteTempFilesAction()));
                 } else if (usable < 5 * GB || usedPercent > 90) {
-                    issues.add(new Issue("Disk",
-                            "Low disk space on " + store,
-                            String.format("%.2f GB free (%.1f%% used) on %s.", usable / (double) GB, usedPercent, store),
+                    issues.add(new Issue(getCategory(),
+                            Messages.get("issue.diskSpace.high.title", storeName),
+                            Messages.get("issue.diskSpace.high.description", freeGb, usedPct, storeName),
+                            Messages.get("issue.diskSpace.explanation"),
                             Severity.HIGH,
                             new DeleteTempFilesAction()));
                 }

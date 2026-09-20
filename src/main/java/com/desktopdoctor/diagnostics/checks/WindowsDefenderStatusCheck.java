@@ -5,6 +5,7 @@ import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
 import com.desktopdoctor.repair.actions.EnableDefenderRealtimeAction;
 import com.desktopdoctor.repair.actions.UpdateDefenderSignaturesAction;
+import com.desktopdoctor.util.Messages;
 import com.desktopdoctor.util.ProcessResult;
 import com.desktopdoctor.util.ProcessRunner;
 
@@ -21,7 +22,12 @@ public final class WindowsDefenderStatusCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Security";
+        return Messages.get("category.security");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.defender.name");
     }
 
     @Override
@@ -43,9 +49,10 @@ public final class WindowsDefenderStatusCheck implements DiagnosticCheck {
         List<Issue> issues = new ArrayList<>();
         boolean realTimeEnabled = Boolean.parseBoolean(parts[0].trim());
         if (!realTimeEnabled) {
-            issues.add(new Issue("Security",
-                    "Windows Defender real-time protection is disabled",
-                    "Real-time protection is currently off, leaving the system unprotected against new threats.",
+            issues.add(new Issue(getCategory(),
+                    Messages.get("issue.defenderRealtime.title"),
+                    Messages.get("issue.defenderRealtime.description"),
+                    Messages.get("issue.defenderRealtime.explanation"),
                     Severity.HIGH,
                     new EnableDefenderRealtimeAction()));
         }
@@ -53,9 +60,10 @@ public final class WindowsDefenderStatusCheck implements DiagnosticCheck {
         try {
             int signatureAgeDays = Integer.parseInt(parts[1].trim());
             if (signatureAgeDays > 7) {
-                issues.add(new Issue("Security",
-                        "Windows Defender virus definitions are out of date",
-                        "Antivirus signatures are " + signatureAgeDays + " days old.",
+                issues.add(new Issue(getCategory(),
+                        Messages.get("issue.defenderSignatures.title"),
+                        Messages.get("issue.defenderSignatures.description", signatureAgeDays),
+                        Messages.get("issue.defenderSignatures.explanation"),
                         Severity.MEDIUM,
                         new UpdateDefenderSignaturesAction()));
             }

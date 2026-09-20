@@ -4,6 +4,7 @@ import com.desktopdoctor.diagnostics.DiagnosticCheck;
 import com.desktopdoctor.diagnostics.Issue;
 import com.desktopdoctor.diagnostics.Severity;
 import com.desktopdoctor.repair.actions.StartServiceAction;
+import com.desktopdoctor.util.Messages;
 import com.desktopdoctor.util.ProcessResult;
 import com.desktopdoctor.util.ProcessRunner;
 
@@ -17,7 +18,12 @@ public final class StoppedAutoServiceCheck implements DiagnosticCheck {
 
     @Override
     public String getCategory() {
-        return "Services";
+        return Messages.get("category.services");
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Messages.get("check.services.name");
     }
 
     @Override
@@ -32,9 +38,10 @@ public final class StoppedAutoServiceCheck implements DiagnosticCheck {
         List<Issue> issues = new ArrayList<>();
         List<String> names = result.stdout().lines().map(String::trim).filter(s -> !s.isBlank()).toList();
         for (String name : names.subList(0, Math.min(names.size(), MAX_REPORTED))) {
-            issues.add(new Issue("Services",
-                    "Automatic service not running: " + name,
-                    "Service '" + name + "' is configured to start automatically with Windows but is currently stopped.",
+            issues.add(new Issue(getCategory(),
+                    Messages.get("issue.service.title", name),
+                    Messages.get("issue.service.description", name),
+                    Messages.get("issue.service.explanation"),
                     Severity.MEDIUM,
                     new StartServiceAction(name)));
         }

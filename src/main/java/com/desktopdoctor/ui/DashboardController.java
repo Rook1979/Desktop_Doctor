@@ -2,12 +2,14 @@ package com.desktopdoctor.ui;
 
 import com.desktopdoctor.diagnostics.DiagnosticEngine;
 import com.desktopdoctor.diagnostics.Issue;
+import com.desktopdoctor.diagnostics.IssueStatus;
 import com.desktopdoctor.report.FailureLogCollector;
 import com.desktopdoctor.report.FailureLogEntry;
 import com.desktopdoctor.report.ReportGenerator;
 import com.desktopdoctor.repair.RepairAction;
 import com.desktopdoctor.repair.RepairExecutor;
 import com.desktopdoctor.repair.RepairResult;
+import com.desktopdoctor.util.Messages;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -40,16 +42,29 @@ public final class DashboardController {
 
     @FXML
     private void initialize() {
-        severityColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getSeverity().name()));
+        severityColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(Messages.forSeverity(data.getValue().getSeverity())));
         categoryColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getCategory()));
         titleColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getTitle()));
-        statusColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getStatus()));
+        statusColumn.setCellValueFactory(data -> new ReadOnlyStringWrapper(Messages.forStatus(data.getValue().getStatus())));
         actionColumn.setCellFactory(col -> new RepairButtonCell());
 
         issuesTable.setItems(issues);
         issuesTable.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
-            detailArea.setText(newV == null ? "" : newV.getDescription());
+            detailArea.setText(newV == null ? "" : formatDetail(newV));
         });
+    }
+
+    /**
+     * Shown when an issue is selected: what Desktop Doctor actually found
+     * (the numbers/names), then in plain language what that part of the
+     * computer is and why the finding matters or doesn't -- aimed at
+     * someone without a technical background.
+     */
+    private String formatDetail(Issue issue) {
+        return Messages.get("detail.whatFoundLabel") + "\n" +
+                issue.getDescription() + "\n\n" +
+                Messages.get("detail.whatItMeansLabel") + "\n" +
+                issue.getExplanation();
     }
 
     @FXML
@@ -69,14 +84,14 @@ public final class DashboardController {
         };
         task.setOnSucceeded(e -> {
             issues.setAll(task.getValue());
-            statusLabel.setText("Scan complete: " + issues.size() + " issue(s) found.");
+            statusLabel.setText(Messages.get("dashboard.scanComplete", issues.size()));
             scanButton.setDisable(false);
             reportButton.setDisable(false);
             scanProgress.setVisible(false);
             autoApplyLowRiskRepairs();
         });
         task.setOnFailed(e -> {
-            statusLabel.setText("Scan failed: " + task.getException().getMessage());
+            statusLabel.setText(Messages.get("dashboard.scanFailed", String.valueOf(task.getException().getMessage())));
             scanButton.setDisable(false);
             scanProgress.setVisible(false);
         });
@@ -98,7 +113,7 @@ public final class DashboardController {
                     };
                     task.setOnSucceeded(e -> {
                         RepairResult result = task.getValue();
-                        issue.setStatus(result.success() ? "Auto-repaired" : "Auto-repair failed");
+                        issue.setStatus(result.success() ? IssueStatus.AUTO_REPAIRED : IssueStatus.AUTO_REPAIR_FAILED);
                         issuesTable.refresh();
                     });
                     Thread thread = new Thread(task, "auto-repair");
@@ -112,7 +127,7 @@ public final class DashboardController {
     @FXML
     private void onGenerateReport() {
         reportButton.setDisable(true);
-        statusLabel.setText("Generating report...");
+        statusLabel.setText(Messages.get("dashboard.generatingReport"));
 
         Task<Path> task = new Task<>() {
             @Override
@@ -124,13 +139,13 @@ public final class DashboardController {
         task.setOnSucceeded(e -> {
             reportButton.setDisable(false);
             Path path = task.getValue();
-            statusLabel.setText("Report saved: " + path);
+            statusLabel.setText(Messages.get("dashboard.reportSaved", path.toString()));
 
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Report generated");
-            alert.setHeaderText("Report saved");
+            alert.setTitle(Messages.get("dashboard.reportGenerated.title"));
+            alert.setHeaderText(Messages.get("dashboard.reportGenerated.header"));
             alert.setContentText(path.toString());
-            ButtonType openButton = new ButtonType("Open");
+            ButtonType openButton = new ButtonType(Messages.get("dashboard.openButton"));
             alert.getButtonTypes().setAll(openButton, ButtonType.OK);
             Optional<ButtonType> choice = alert.showAndWait();
             if (choice.isPresent() && choice.get() == openButton) {
@@ -139,7 +154,7 @@ public final class DashboardController {
         });
         task.setOnFailed(e -> {
             reportButton.setDisable(false);
-            statusLabel.setText("Report generation failed: " + task.getException().getMessage());
+            statusLabel.setText(Messages.get("dashboard.reportFailed", String.valueOf(task.getException().getMessage())));
         });
 
         Thread thread = new Thread(task, "report-generation");
@@ -164,7 +179,7 @@ public final class DashboardController {
      * except the separate auto-apply-on-scan flow for LOW risk actions.
      */
     private final class RepairButtonCell extends TableCell<Issue, Void> {
-        private final Button button = new Button("Repair");
+        private final Button button = new Button(Messages.get("dashboard.repairButton"));
 
         RepairButtonCell() {
             button.setOnAction(e -> {
@@ -184,7 +199,7 @@ public final class DashboardController {
             if (issue.getRepairAction().isEmpty()) {
                 setGraphic(null);
             } else {
-                button.setDisable("Auto-repaired".equals(issue.getStatus()));
+                button.setDisable(issue.getStatus() == IssueStatus.AUTO_REPAIRED);
                 setGraphic(button);
             }
         }
@@ -192,8 +207,8 @@ public final class DashboardController {
 
     private void confirmAndExecute(Issue issue, RepairAction action, Button triggerButton) {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Confirm repair");
-        confirm.setHeaderText(action.getTitle() + "  (" + action.getRiskLevel() + " risk)");
+        confirm.setTitle(Messages.get("dashboard.confirm.title"));
+        confirm.setHeaderText(action.getTitle() + "  " + Messages.get("dashboard.confirm.riskSuffix", Messages.forRiskLevel(action.getRiskLevel())));
         confirm.setContentText(action.getDescription());
         Optional<ButtonType> choice = confirm.showAndWait();
         if (choice.isEmpty() || choice.get() != ButtonType.OK) {
@@ -209,17 +224,17 @@ public final class DashboardController {
         };
         task.setOnSucceeded(e -> {
             RepairResult result = task.getValue();
-            issue.setStatus(result.success() ? "Repaired" : "Repair failed");
+            issue.setStatus(result.success() ? IssueStatus.REPAIRED : IssueStatus.REPAIR_FAILED);
             issuesTable.refresh();
 
             Alert resultAlert = new Alert(result.success() ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR);
-            resultAlert.setTitle(result.success() ? "Repair applied" : "Repair failed");
+            resultAlert.setTitle(result.success() ? Messages.get("dashboard.repairApplied.title") : Messages.get("dashboard.repairFailed.title"));
             resultAlert.setHeaderText(action.getTitle());
             resultAlert.setContentText(result.message());
             resultAlert.showAndWait();
         });
         task.setOnFailed(e -> {
-            issue.setStatus("Repair failed");
+            issue.setStatus(IssueStatus.REPAIR_FAILED);
             issuesTable.refresh();
             triggerButton.setDisable(false);
         });

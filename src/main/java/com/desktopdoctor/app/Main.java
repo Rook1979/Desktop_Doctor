@@ -1,5 +1,6 @@
 package com.desktopdoctor.app;
 
+import com.desktopdoctor.util.Messages;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -13,7 +14,7 @@ public final class Main extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/MainView.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/MainView.fxml"), Messages.getBundle());
         Parent root = loader.load();
 
         Scene scene = new Scene(root, 1100, 720);

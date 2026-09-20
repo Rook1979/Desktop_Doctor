@@ -15,10 +15,10 @@
     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
 
     <HBox spacing="12" alignment="CENTER_LEFT">
-        <Label text="Saved Reports" styleClass="section-label"/>
+        <Label text="%reports.title" styleClass="section-label"/>
         <HBox HBox.hgrow="ALWAYS"/>
-        <Button text="Refresh" onAction="#onRefresh"/>
-        <Button fx:id="openButton" text="Open" onAction="#onOpen" disable="true"/>
+        <Button text="%reports.refresh" onAction="#onRefresh"/>
+        <Button fx:id="openButton" text="%dashboard.openButton" onAction="#onOpen" disable="true"/>
     </HBox>
 
     <ListView fx:id="reportsList" VBox.vgrow="ALWAYS"/>
