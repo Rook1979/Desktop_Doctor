@@ -26,7 +26,9 @@ public final class DiagnosticEngine {
                 new StoppedAutoServiceCheck(),
                 new StartupImpactCheck(),
                 new WindowsDefenderStatusCheck(),
-                new WindowsEventLogCheck()
+                new WindowsEventLogCheck(),
+                new WindowsUpdateCheck(),
+                new AppUpdateCheck()
         ));
     }
 

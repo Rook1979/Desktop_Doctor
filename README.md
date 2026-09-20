@@ -2,6 +2,8 @@
 
 A Java/JavaFX desktop diagnostic-and-repair assistant. **This v1 targets Windows only** (see [Scope](#scope) below).
 
+Licensed under the [Apache License 2.0](LICENSE).
+
 ## Explanations and language
 
 Clicking any issue in the Dashboard table fills the Details pane below it with two sections: **what
@@ -67,10 +69,41 @@ following deliberate scope decisions were made (see conversation for rationale):
 | Security    | Windows Defender real-time protection    | Yes - re-enable it (needs admin, HIGH risk) |
 | Security    | Windows Defender signature age           | Yes - update signatures (needs admin) |
 | Event Log   | Repeated Error/Critical events (24h)     | No (advisory: investigate in Event Viewer) |
+| System Updates | Windows updates available (not installed) | Yes - opens Windows Update settings |
+| App Update  | A newer Desktop Doctor release exists     | Yes - opens the GitHub release page |
 
 "No automatic repair" checks still show up as issues and go into the report -- they're just things
 Desktop Doctor won't guess how to fix safely (e.g. it cannot know which of your 40 startup programs
 you actually want).
+
+## Updates: two different things, kept separate
+
+Requested as one feature but deliberately implemented as two, since they're unrelated:
+
+- **System updates** (`WindowsUpdateCheck`) -- is *Windows itself* missing updates? Queried through the
+  built-in Windows Update Agent COM API (`Microsoft.Update.Session`), no extra PowerShell module
+  needed. Its one-click action **opens the Windows Update settings page** rather than downloading or
+  installing anything itself -- you review and install through Microsoft's own UI, with zero risk of
+  Desktop Doctor triggering a surprise reboot or a failed silent install.
+- **App updates** (`AppUpdateCheck`) -- is a *newer version of Desktop Doctor* available? Checks the
+  GitHub Releases API for this repo (`com.desktopdoctor.app.UpdateConfig`) and compares against the
+  running build's version (`com.desktopdoctor.app.AppVersion`, sourced from the Maven project version
+  at build time). Its one-click action **opens the release page in your browser** -- there is no
+  auto-updater; you download and run the new version yourself.
+
+Both fail silently (no scary error) if there's no internet, GitHub is unreachable, or no release has
+been published yet -- same policy as every other network-dependent check in this app.
+
+## Restarting as Administrator
+
+Windows does not allow a running process to elevate its own privileges in place -- that's an OS
+restriction, not something any app can work around. Settings has a **"Restart as Administrator"**
+button that automates the closest thing to it: it relaunches the exact same app, with a UAC consent
+prompt, and closes the current (non-elevated) instance once the elevated one is confirmed to be
+starting. So instead of manually closing the app, finding its shortcut, right-clicking, and choosing
+"Run as administrator," it's one click plus the UAC prompt. Any scan results on screen are lost in
+the process (a new process has no memory of the old one's state) -- re-run the scan afterward if you
+need them. See `com.desktopdoctor.util.ElevationLauncher`.
 
 ## Reports
 
@@ -103,22 +136,49 @@ mvn package
 ## Running with full repair capability
 
 Some repairs (starting a service, changing Windows Defender settings) require administrator
-privileges. Launch a terminal as Administrator before running `mvn javafx:run`, or package the app
-and set its shortcut to "Run as administrator." Desktop Doctor detects and displays elevation status
-in the header bar and in Settings, and any repair needing elevation will fail with a clear message
-(not silently) if you're not elevated.
+privileges. Launch a terminal as Administrator before running `mvn javafx:run`, use **Settings ->
+Restart as Administrator** once it's running (see above), or set a packaged shortcut to "Run as
+administrator." Desktop Doctor detects and displays elevation status in the header bar and in
+Settings, and any repair needing elevation will fail with a clear message (not silently) if you're
+not elevated.
+
+## Packaging a portable Windows build
+
+```powershell
+./packaging/windows/package.ps1
+```
+
+Builds the app, then uses `jpackage` (bundled with the JDK, no extra tooling) to produce a
+self-contained **app-image**: a folder with `Desktop Doctor.exe`, its own private Java runtime, and
+all its jars -- no separate Java install needed on the target machine. Deliberately *not* an
+MSI/EXE installer (which on Windows requires the WiX Toolset): this is a portable folder you unzip
+and run, with no Start Menu integration or uninstaller. The script zips the result to
+`target/dist/DesktopDoctor-<version>-windows-portable.zip`.
+
+The icon (`packaging/windows/app.ico`, a white stethoscope on a blue rounded square) is baked into
+the generated `.exe` and used for the app's window/taskbar icon at runtime. Regenerate it any time
+with `java tools/icon/GenerateIcon.java` (plain JDK, no build step) if you want a different design.
+
+## Releasing (CI/CD)
+
+`.github/workflows/ci.yml` builds and tests every push/PR. `.github/workflows/release.yml` runs on
+any pushed tag matching `v*`: it builds the portable zip via the packaging script above and publishes
+it as a GitHub Release asset. To cut a release: bump `<version>` in `pom.xml`, commit, tag it
+(`git tag v1.1.0 && git push origin v1.1.0`), and the workflow does the rest. This is also what makes
+the in-app "check for app updates" feature meaningful -- it reads this repo's Releases via the GitHub
+API.
 
 ## Architecture
 
 ```
-com.desktopdoctor.app          - JavaFX Application entry point
+com.desktopdoctor.app          - JavaFX Application entry point, AppVersion, UpdateConfig
 com.desktopdoctor.ui            - FXML controllers (Dashboard, Reports, Settings)
 com.desktopdoctor.diagnostics    - Issue/Severity model, DiagnosticCheck interface, DiagnosticEngine
 com.desktopdoctor.diagnostics.checks - one class per real Windows check
 com.desktopdoctor.repair         - RepairAction interface, RepairExecutor (the confirmation/logging gate)
 com.desktopdoctor.repair.actions - one class per real repair
 com.desktopdoctor.report         - failure log collection + HTML report generation
-com.desktopdoctor.util           - process execution, admin-elevation check, persisted settings
+com.desktopdoctor.util           - process execution, admin-elevation check/relaunch, persisted settings, i18n
 ```
 
 Adding a new check is: implement `DiagnosticCheck`, register it in
@@ -131,3 +191,7 @@ reference it from whichever check should offer it.
 - BIOS/UEFI anything.
 - Any repair that requires guessing user intent (which startup apps to disable, which processes to
   kill for high CPU/memory) -- these stay advisory-only.
+- Auto-updating: neither the Windows-update check nor the app-update check downloads or installs
+  anything by itself -- both just take you to the standard place to do it yourself (Windows Update
+  settings, or the GitHub release page).
+- An MSI/EXE installer (would need the WiX Toolset); the portable app-image build was chosen instead.
