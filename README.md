@@ -36,6 +36,57 @@ This is the most important part of this project, so it comes first:
   `%USERPROFILE%\.desktopdoctor\repair-log.txt`.
 - Desktop Doctor **never touches BIOS/UEFI firmware settings**. It has no code path that can.
 
+## Remote support (Fernwartung)
+
+Desktop Doctor connects two computers so a technician on the **outside computer** can do
+administrator work on the **host computer** remotely: system info, full diagnostic scans, the
+built-in repairs, and **arbitrary PowerShell commands**. On the host, these run with Desktop Doctor's
+own rights, so with full administrator rights when it runs elevated.
+
+| Computer | Start | UI language |
+|----------|-------|-------------|
+| Host (the computer being serviced) | `Desktop Doctor.exe` -> **Fernwartung** | Always German |
+| Technician (outside) | `Desktop Doctor Techniker.exe` (or `--technician`) | Follows that PC's Windows language (German/English) |
+
+**Typical session**
+
+1. Host: start Desktop Doctor **as administrator** (the Fernwartung screen warns and offers a restart
+   button if it isn't, because admin commands fail without it). Open **Fernwartung** and click
+   **Freigabe starten**.
+2. Host reads the **Sitzungscode** (e.g. `7KQ2-M9XD-4TRA`) to the technician by phone.
+3. Technician enters the host address, port (default `47800`) and code, then clicks **Connect**.
+4. Host gets a consent dialog and clicks **Zulassen**. A red **FERNZUGRIFF AKTIV** badge then stays
+   in the header for the whole session.
+5. The host sees every command live in the **Protokoll**, can tick **Jeden Befehl einzeln
+   bestätigen** to approve commands one by one, and can click **Verbindung trennen** at any time.
+
+**Network.** The technician must be able to reach the host on TCP 47800 (same LAN, VPN, or a port
+forward). If the host is behind a router the technician can't reach, flip the direction: the
+technician picks **Wait for host** (and forwards their own port), and the host enters the
+technician's address under **Oder zum Techniker verbinden**. Security is identical in both
+directions. Windows Firewall will ask to allow Java/Desktop Doctor the first time a side listens.
+
+**How it is secured** (see `com.desktopdoctor.remote.SessionCrypto`):
+
+- **TLS 1.3 only.** Each side makes a fresh EC P-256 key and self-signed certificate for every
+  session, and nothing long-lived is kept on disk.
+- **Mutual authentication with the one-time code.** Each side proves it knows the code with a
+  PBKDF2-stretched HMAC bound to *both* TLS certificate fingerprints and fresh nonces from both
+  sides. A man-in-the-middle can't pass this, and the technician console aborts with a security
+  warning if the host can't prove the code. The technician proves first, so someone probing the port
+  learns nothing.
+- **Brute force.** The code carries 60 bits of entropy. It is single-use (renewed after every
+  successful login) and renewed after 5 wrong attempts.
+- **Consent and visibility.** Nothing runs until the person at the host clicks *Zulassen*. Only one
+  session runs at a time. A session ends after 60 minutes idle or when the app closes.
+- **Audit trail.** Every connection attempt, decision and full command text goes to
+  `%USERPROFILE%\.desktopdoctor\remote-session-log.txt`. Repairs also go to the normal repair log.
+
+**Limits.** UAC prompts appear on the host's secure desktop and can't be answered remotely, so the
+host must already be elevated. There is no screen sharing or file transfer. Commands are
+non-interactive PowerShell (no prompts), with output returned when each command finishes and a
+timeout of up to 60 minutes per command.
+
 ## Scope
 
 Requested as a cross-platform (Windows/macOS/Linux) tool with full repair autonomy. For this v1, the
@@ -142,18 +193,34 @@ administrator." Desktop Doctor detects and displays elevation status in the head
 Settings, and any repair needing elevation will fail with a clear message (not silently) if you're
 not elevated.
 
-## Packaging a portable Windows build
+## Packaging: portable zip and German installer
 
 ```powershell
 ./packaging/windows/package.ps1
 ```
 
-Builds the app, then uses `jpackage` (bundled with the JDK, no extra tooling) to produce a
-self-contained **app-image**: a folder with `Desktop Doctor.exe`, its own private Java runtime, and
-all its jars -- no separate Java install needed on the target machine. Deliberately *not* an
-MSI/EXE installer (which on Windows requires the WiX Toolset): this is a portable folder you unzip
-and run, with no Start Menu integration or uninstaller. The script zips the result to
-`target/dist/DesktopDoctor-<version>-windows-portable.zip`.
+Builds the app, then uses `jpackage` (bundled with the JDK) to produce:
+
+- **`target/dist/DesktopDoctor-<version>-windows-portable.zip`** -- a self-contained folder with
+  `Desktop Doctor.exe` (host), `Desktop Doctor Techniker.exe` (technician console), its own private
+  Java runtime and all jars. Unzip and run; no Java install, no admin rights needed. This is what
+  the technician uses on the outside computer.
+- **`target/dist/DesktopDoctor-<version>-Setup.exe`** -- a **German** installer for the host
+  computer (Willkommen / Weiter / Installieren dialogs, choice of install folder, Start-menu and
+  desktop shortcut "Desktop Doctor", uninstall via Windows Settings; re-running a newer Setup
+  upgrades in place). The technician console is installed alongside but gets no shortcut. Built
+  only when the WiX Toolset is available -- with JDK 24+ that is WiX 5 as a dotnet tool:
+
+  ```powershell
+  dotnet tool install --global wix --version 5.0.2
+  wix extension add -g WixToolset.Util.wixext/5.0.2
+  wix extension add -g WixToolset.UI.wixext/5.0.2
+  ```
+
+  (JDK 21's jpackage only understands the older WiX 3.) Without WiX the script still builds the zip.
+
+The installer and the exes are not code-signed, so Windows SmartScreen shows "Der Computer wurde
+durch Windows geschützt" on first run -- click *Weitere Informationen* -> *Trotzdem ausführen*.
 
 The icon (`packaging/windows/app.ico`, a white stethoscope on a blue rounded square) is baked into
 the generated `.exe` and used for the app's window/taskbar icon at runtime. Regenerate it any time
@@ -163,7 +230,7 @@ with `java tools/icon/GenerateIcon.java` (plain JDK, no build step) if you want 
 
 `.github/workflows/ci.yml` builds and tests every push/PR. `.github/workflows/release.yml` runs on
 any pushed tag matching `v*`: it builds the portable zip via the packaging script above and publishes
-it as a GitHub Release asset. To cut a release: bump `<version>` in `pom.xml`, commit, tag it
+it (portable zip + German Setup .exe) as GitHub Release assets. To cut a release: bump `<version>` in `pom.xml`, commit, tag it
 (`git tag v1.1.0 && git push origin v1.1.0`), and the workflow does the rest. This is also what makes
 the in-app "check for app updates" feature meaningful -- it reads this repo's Releases via the GitHub
 API.
@@ -177,6 +244,7 @@ com.desktopdoctor.diagnostics    - Issue/Severity model, DiagnosticCheck interfa
 com.desktopdoctor.diagnostics.checks - one class per real Windows check
 com.desktopdoctor.repair         - RepairAction interface, RepairExecutor (the confirmation/logging gate)
 com.desktopdoctor.repair.actions - one class per real repair
+com.desktopdoctor.remote         - remote support: TLS 1.3 + session-code auth, host service, technician client
 com.desktopdoctor.report         - failure log collection + HTML report generation
 com.desktopdoctor.util           - process execution, admin-elevation check/relaunch, persisted settings, i18n
 ```
@@ -194,4 +262,3 @@ reference it from whichever check should offer it.
 - Auto-updating: neither the Windows-update check nor the app-update check downloads or installs
   anything by itself -- both just take you to the standard place to do it yourself (Windows Update
   settings, or the GitHub release page).
-- An MSI/EXE installer (would need the WiX Toolset); the portable app-image build was chosen instead.

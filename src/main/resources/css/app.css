@@ -64,3 +64,56 @@
     -fx-text-fill: #6b7280;
     -fx-font-size: 12px;
 }
+
+/* ---- Remote support ---- */
+.danger-button {
+    -fx-background-color: #dc2626;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.danger-button:disabled {
+    -fx-opacity: 0.4;
+}
+
+.session-code {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+    -fx-background-color: #eef2ff;
+    -fx-background-radius: 6;
+    -fx-padding: 4 14 4 14;
+}
+
+.remote-state {
+    -fx-font-size: 14px;
+    -fx-padding: 10;
+    -fx-background-radius: 6;
+    -fx-background-color: #f3f4f6;
+}
+
+.remote-state-waiting {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #92400e;
+}
+
+.remote-state-active {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #991b1b;
+    -fx-font-weight: bold;
+}
+
+.remote-badge {
+    -fx-background-color: #dc2626;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10 4 10;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+
+.mono-area {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 12px;
+}

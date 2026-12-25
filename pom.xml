@@ -6,7 +6,7 @@
 
     <groupId>com.desktopdoctor</groupId>
     <artifactId>desktop-doctor</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
     <name>Desktop Doctor</name>
@@ -29,6 +29,14 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- Generates the per-session, throwaway TLS certificates used by remote support
+             (the JDK has no public API for creating X.509 certificates). -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>1.80</version>
         </dependency>
 
         <dependency>

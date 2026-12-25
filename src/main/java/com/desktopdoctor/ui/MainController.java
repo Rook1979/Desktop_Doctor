@@ -17,33 +17,51 @@ public final class MainController {
     private StackPane contentArea;
     @FXML
     private Label adminStatusLabel;
+    @FXML
+    private Label remoteBadge;
+
+    /**
+     * The remote-support view is loaded once and kept: a running session (and its log) must survive
+     * the user clicking over to the Dashboard and back.
+     */
+    private Node remoteView;
 
     @FXML
     private void initialize() {
+        remoteBadge.visibleProperty().bind(RemoteHostController.sessionActiveProperty());
+        remoteBadge.managedProperty().bind(RemoteHostController.sessionActiveProperty());
+        remoteBadge.setOnMouseClicked(e -> showRemote());
         showDashboard();
         checkElevationInBackground();
     }
 
     @FXML
     private void showDashboard() {
-        loadView("/fxml/DashboardView.fxml");
+        contentArea.getChildren().setAll(load("/fxml/DashboardView.fxml"));
     }
 
     @FXML
     private void showReports() {
-        loadView("/fxml/ReportsView.fxml");
+        contentArea.getChildren().setAll(load("/fxml/ReportsView.fxml"));
     }
 
     @FXML
     private void showSettings() {
-        loadView("/fxml/SettingsView.fxml");
+        contentArea.getChildren().setAll(load("/fxml/SettingsView.fxml"));
     }
 
-    private void loadView(String fxmlPath) {
+    @FXML
+    private void showRemote() {
+        if (remoteView == null) {
+            remoteView = load("/fxml/RemoteHostView.fxml");
+        }
+        contentArea.getChildren().setAll(remoteView);
+    }
+
+    private Node load(String fxmlPath) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath), Messages.getBundle());
-            Node node = loader.load();
-            contentArea.getChildren().setAll(node);
+            return loader.load();
         } catch (IOException e) {
             throw new IllegalStateException("Could not load view: " + fxmlPath, e);
         }

@@ -35,6 +35,23 @@ public final class ProcessRunner {
         return run(command, timeout);
     }
 
+    /**
+     * Runs an arbitrary (possibly multi-line, quote-heavy) script via -EncodedCommand. Java does not
+     * escape embedded double quotes when building a Windows command line, so passing such a script
+     * through -Command gets it re-split into separate words; Base64 of UTF-16LE text survives intact.
+     */
+    public static ProcessResult runPowerShellEncoded(String script, Duration timeout) {
+        String encoded = java.util.Base64.getEncoder()
+                .encodeToString(script.getBytes(java.nio.charset.StandardCharsets.UTF_16LE));
+        return run(List.of(
+                "powershell.exe",
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy", "Bypass",
+                "-EncodedCommand", encoded
+        ), timeout);
+    }
+
     public static ProcessResult run(List<String> command, Duration timeout) {
         try {
             ProcessBuilder builder = new ProcessBuilder(command);
